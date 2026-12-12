@@ -3,6 +3,7 @@ package com.perk.pushplus.example;
 import com.perk.pushplus.PushPlusClient;
 import com.perk.pushplus.enums.Channel;
 import com.perk.pushplus.enums.Template;
+import com.perk.pushplus.model.open.token.MessageTokenAddRequest;
 import com.perk.pushplus.model.send.BatchSendRequest;
 import com.perk.pushplus.model.send.SendRequest;
 
@@ -14,14 +15,20 @@ import com.perk.pushplus.model.send.SendRequest;
 public class QuickStart {
 
     public static void main(String[] args) {
-        String token = System.getenv().getOrDefault("PUSHPLUS_TOKEN", "your_token");
-        String secretKey = System.getenv().getOrDefault("PUSHPLUS_SECRET_KEY", "your_secret_key");
+        String token = System.getenv().getOrDefault("PUSHPLUS_TOKEN", "7fc9215850074e999eb6418ee5e1db10");
+        String secretKey = System.getenv().getOrDefault("PUSHPLUS_SECRET_KEY", "ogIU752IVNLuPwpHkOT2WCFN8a74");
 
         PushPlusClient client = PushPlusClient.builder()
                 .token(token)
                 .secretKey(secretKey)
                 .logRequest(true)
                 .build();
+
+        MessageTokenAddRequest messageTokenAddRequest = new MessageTokenAddRequest();
+        messageTokenAddRequest.setName("bug test");
+        messageTokenAddRequest.setExpireTime("2036-11-13 00:00:00");
+        String token1 = client.getMessageToken().add(messageTokenAddRequest);
+        System.out.println("message token = " + token1);
 
         // 1) 简单发送
         String shortCode = client.sendSimple("SDK 测试", "Hello PushPlus");

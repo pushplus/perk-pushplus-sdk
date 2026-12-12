@@ -142,7 +142,8 @@ class OpenApiTest {
                 .whenPath("/api/open/friend/addBlacklist", 200, "{\"code\":200,\"msg\":\"ok\"}")
                 .whenPath("/api/open/friend/blacklistList", 200,
                         "{\"code\":200,\"msg\":\"ok\",\"data\":{\"pageNum\":1,\"pageSize\":20,\"total\":1,\"pages\":1,\"list\":[" +
-                                "{\"id\":4,\"friendId\":1322,\"nickName\":\"昵称\",\"createTime\":\"2026-08-17 10:00:00\"}]}}")
+                                "{\"id\":4,\"friendId\":1322,\"appId\":\"wx-own\",\"appName\":\"自有服务号\"," +
+                                "\"nickName\":\"昵称\",\"createTime\":\"2026-08-17 10:00:00\"}]}}")
                 .whenPath("/api/open/friend/removeBlacklist", 200, "{\"code\":200,\"msg\":\"ok\"}")
                 .whenPath("/api/open/topicUser/addBlacklist", 200, "{\"code\":200,\"msg\":\"ok\"}")
                 .whenPath("/api/open/topicUser/blacklistList", 200,
@@ -152,9 +153,13 @@ class OpenApiTest {
 
         PushPlusClient c = client(http);
         c.getFriend().addBlacklist(1322L);
+        c.getFriend().addBlacklist(1322L, "wx-own");
+        c.getFriend().addBlacklist(1322L, "");
         var friends = c.getFriend().blacklistList(PageQuery.of(1, 20));
         assertEquals(4L, friends.getList().get(0).getId());
         assertEquals(1322L, friends.getList().get(0).getFriendId());
+        assertEquals("wx-own", friends.getList().get(0).getAppId());
+        assertEquals("自有服务号", friends.getList().get(0).getAppName());
         c.getFriend().removeBlacklist(4L);
 
         c.getTopicUser().addBlacklist(10L);
@@ -162,10 +167,14 @@ class OpenApiTest {
         assertEquals(1L, users.getList().get(0).getId());
         c.getTopicUser().removeBlacklist(1L);
 
-        var friendAdd = http.getRecords().stream()
+        var friendAdds = http.getRecords().stream()
                 .filter(r -> r.url().contains("/api/open/friend/addBlacklist"))
-                .findFirst().orElseThrow();
-        assertTrue(friendAdd.url().contains("friendId=1322"), friendAdd.url());
+                .map(r -> r.url())
+                .toList();
+        assertEquals(3, friendAdds.size());
+        assertTrue(friendAdds.get(0).endsWith("?friendId=1322"), friendAdds.get(0));
+        assertTrue(friendAdds.get(1).endsWith("?friendId=1322&appId=wx-own"), friendAdds.get(1));
+        assertTrue(friendAdds.get(2).endsWith("?friendId=1322&appId="), friendAdds.get(2));
         var topicAdd = http.getRecords().stream()
                 .filter(r -> r.url().contains("/api/open/topicUser/addBlacklist"))
                 .findFirst().orElseThrow();

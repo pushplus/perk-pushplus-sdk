@@ -132,7 +132,8 @@ TopicQrCode qr = client.getTopic().qrCode(/*topicId*/ 1, /*second*/ 86400, /*sca
 client.getTopicUser().addBlacklist(/*topicRelationId*/ 10);
 PageResult<TopicUserBlacklistItem> topicBlacklist =
         client.getTopicUser().blacklistList(TopicUserListQuery.of(1, 20, /*topicId*/ 1));
-client.getFriend().addBlacklist(/*friendId*/ 1322);
+// 好友黑名单按微信服务号区分：appId 取好友列表同一条记录的 appId，只拉黑这个服务号；不传 appId 会拉黑所有服务号
+client.getFriend().addBlacklist(/*friendId*/ 1322, /*appId*/ "wx3b5738bdds3c180");
 PageResult<FriendBlacklistItem> friendBlacklist = client.getFriend().blacklistList(PageQuery.of(1, 20));
 
 // Webhook 渠道配置
