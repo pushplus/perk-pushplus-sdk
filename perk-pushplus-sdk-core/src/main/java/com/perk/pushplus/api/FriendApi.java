@@ -49,7 +49,19 @@ public class FriendApi extends OpenAbstractApi {
 
     /** 3. 删除好友。 */
     public void delete(long friendId) {
-        executeOpen("GET", appendQuery("/api/open/friend/deleteFriend", Map.of("friendId", friendId)), null, ANY);
+        delete(friendId, null);
+    }
+
+    /**
+     * 3. 删除好友。
+     *
+     * @param appId 微信小程序 appId，可选；为空时不传
+     */
+    public void delete(long friendId, String appId) {
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("friendId", friendId);
+        params.put("appId", appId);
+        executeOpen("GET", appendQuery("/api/open/friend/deleteFriend", params), null, ANY);
     }
 
     /** 4. 修改好友备注。 */

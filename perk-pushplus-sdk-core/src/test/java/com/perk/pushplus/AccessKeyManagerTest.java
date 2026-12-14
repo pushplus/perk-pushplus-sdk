@@ -69,4 +69,26 @@ class AccessKeyManagerTest {
                 .count();
         assertEquals(2, accessCalls, "401 后应触发 AccessKey 刷新");
     }
+
+    @Test
+    void should_refresh_when_open_api_returns_302() {
+        MockHttpRequester http = new MockHttpRequester()
+                .whenPath("/api/common/openApi/getAccessKey", 200,
+                        "{\"code\":200,\"msg\":\"ok\",\"data\":{\"accessKey\":\"AK_OLD\",\"expiresIn\":7200}}")
+                .whenPath("/api/common/openApi/getAccessKey", 200,
+                        "{\"code\":200,\"msg\":\"ok\",\"data\":{\"accessKey\":\"AK_NEW\",\"expiresIn\":7200}}")
+                .whenPath("/api/open/user/token", 200,
+                        "{\"code\":302,\"msg\":\"未登录\"}")
+                .whenPath("/api/open/user/token", 200,
+                        "{\"code\":200,\"msg\":\"ok\",\"data\":\"OK\"}");
+
+        PushPlusClient client = PushPlusClient.builder()
+                .config(PushPlusConfig.builder().token("u").secretKey("s").build())
+                .httpRequester(http)
+                .build();
+
+        assertEquals("OK", client.getUser().getToken());
+        var last = http.getRecords().get(http.getRecords().size() - 1);
+        assertEquals("AK_NEW", last.headers().get("access-key"), "302 后应使用新 AccessKey 重试");
+    }
 }

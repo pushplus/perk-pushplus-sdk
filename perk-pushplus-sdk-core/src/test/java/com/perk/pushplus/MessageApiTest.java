@@ -130,6 +130,29 @@ class MessageApiTest {
 
         assertEquals(2, list.size());
         assertEquals(Channel.WECHAT, list.get(0).getChannel());
+        assertEquals("wechat", list.get(0).getChannelCode());
+        assertEquals("b", list.get(1).getShortCode());
+    }
+
+    @Test
+    void batch_send_should_keep_channels_unknown_to_this_sdk() {
+        // 命中消息规则时渠道由规则决定，可能是比当前 SDK 版本更新的渠道
+        MockHttpRequester http = new MockHttpRequester()
+                .whenPath("/batchSend", 200,
+                        "{\"code\":200,\"msg\":\"执行成功\",\"data\":[" +
+                                "{\"shortCode\":\"a\",\"message\":\"ok\",\"code\":200,\"channel\":\"wechat\"}," +
+                                "{\"shortCode\":\"b\",\"message\":\"ok\",\"code\":200,\"channel\":\"newchannel\"}]}");
+        PushPlusClient client = newClient(http);
+
+        List<BatchSendResult> list = client.batchSend(BatchSendRequest.builder()
+                .content("c")
+                .channel(Channel.WECHAT).option("")
+                .build());
+
+        assertEquals(2, list.size());
+        assertEquals(Channel.WECHAT, list.get(0).getChannel());
+        assertNull(list.get(1).getChannel());
+        assertEquals("newchannel", list.get(1).getChannelCode());
         assertEquals("b", list.get(1).getShortCode());
     }
 }

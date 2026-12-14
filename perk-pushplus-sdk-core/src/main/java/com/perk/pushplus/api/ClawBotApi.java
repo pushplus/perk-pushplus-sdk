@@ -37,7 +37,7 @@ public class ClawBotApi extends OpenAbstractApi {
 
     /** 2. 扫码结果查询。 */
     public void getQrcodeStatus(String qrcode) {
-        executeOpen("GET", appendQuery("/api/open/clawBot/getQrcodeStatus", Map.of("getQrcodeStatus", qrcode)), null, ANY);
+        executeOpen("GET", appendQuery("/api/open/clawBot/getQrcodeStatus", Map.of("qrcode", qrcode)), null, ANY);
     }
 
     /** 3. 绑定详情。 */

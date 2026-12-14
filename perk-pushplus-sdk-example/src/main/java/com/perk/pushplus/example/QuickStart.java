@@ -52,7 +52,7 @@ public class QuickStart {
                 .channel(Channel.WEBHOOK).option("bark")
                 .channel(Channel.EXTENSION).option("")
                 .build());
-        batch.forEach(r -> System.out.println(r.getChannel() + " -> " + r.getShortCode()));
+        batch.forEach(r -> System.out.println(r.getChannelCode() + " -> " + r.getShortCode()));
 
         // 4) 查询消息发送结果
         var result = client.getOpenMessage().queryResult(shortCode);

@@ -10,12 +10,13 @@ import com.perk.pushplus.model.PageResult;
 import com.perk.pushplus.model.open.channel.CpItem;
 import com.perk.pushplus.model.open.channel.MailDetail;
 import com.perk.pushplus.model.open.channel.MailItem;
+import com.perk.pushplus.model.open.channel.MpDetail;
 import com.perk.pushplus.model.open.channel.MpItem;
 
 import java.util.Map;
 
 /**
- * 开放接口 - 微信公众号/企业微信/邮箱渠道列表（文档「七. 渠道配置接口」 5-8）。
+ * 开放接口 - 微信公众号/企业微信/邮箱渠道列表（文档「七. 渠道配置接口」 5-8、10）。
  */
 public class ChannelApi extends OpenAbstractApi {
 
@@ -26,6 +27,8 @@ public class ChannelApi extends OpenAbstractApi {
     private static final TypeReference<ApiResponse<PageResult<MailItem>>> MAIL_LIST =
             new TypeReference<>() {};
     private static final TypeReference<ApiResponse<MailDetail>> MAIL_DETAIL =
+            new TypeReference<>() {};
+    private static final TypeReference<ApiResponse<MpDetail>> MP_DETAIL =
             new TypeReference<>() {};
 
     public ChannelApi(PushPlusConfig config, HttpRequester http, AccessKeyManager mgr) {
@@ -50,5 +53,10 @@ public class ChannelApi extends OpenAbstractApi {
     /** 8. 邮箱渠道详情。 */
     public MailDetail mailDetail(long mailId) {
         return executeOpen("GET", appendQuery("/api/open/mail/detail", Map.of("mailId", mailId)), null, MAIL_DETAIL);
+    }
+
+    /** 10. 微信公众号渠道详情；只能查自己已绑定的公众号，查不到时返回 {@code null}。 */
+    public MpDetail mpDetail(long id) {
+        return executeOpen("GET", appendQuery("/api/open/mp/detail", Map.of("id", id)), null, MP_DETAIL);
     }
 }

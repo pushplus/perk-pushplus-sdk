@@ -50,6 +50,8 @@ public class MessageApi extends AbstractApi {
     /**
      * 发送单条消息（同步）。
      *
+     * <p>消息规则转发到多个渠道时会返回多个流水号，以英文逗号拼接。</p>
+     *
      * @param request 请求体；token 可省略，SDK 会自动注入
      * @return 消息流水号
      */
@@ -70,6 +72,8 @@ public class MessageApi extends AbstractApi {
 
     /**
      * 多渠道发送消息。
+     *
+     * <p>命中消息规则时，结果按规则实际发出的渠道返回，数量和渠道可能与请求不同。</p>
      *
      * @return 每个渠道一个 {@link BatchSendResult}
      */

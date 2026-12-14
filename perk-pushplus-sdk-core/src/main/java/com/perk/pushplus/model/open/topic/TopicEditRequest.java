@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 public class TopicEditRequest {
 
     /** 群组编号，必填。 */
-    private Long topic;
+    private Long topicId;
 
     private String topicCode;
     private String topicName;

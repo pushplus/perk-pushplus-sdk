@@ -10,17 +10,18 @@ import com.perk.pushplus.model.ApiResponse;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 开放接口基类。会自动在 header 中带上 {@code access-key}，
- * 并在收到 401/403 类业务错误时尝试重试一次（刷新 AccessKey 后重试）。
+ * 并在收到 302/401（AccessKey 失效）时尝试重试一次（刷新 AccessKey 后重试）。
  */
 public abstract class OpenAbstractApi extends AbstractApi {
 
     public static final String HEADER_ACCESS_KEY = "access-key";
 
-    /** PushPlus AccessKey 失效相关的业务码（用于触发自动重试）。 */
-    private static final int CODE_ACCESS_KEY_INVALID = 401;
+    /** AccessKey 缺失或失效时后端返回 302；401 保留兼容。 */
+    private static final Set<Integer> ACCESS_KEY_INVALID_CODES = Set.of(302, 401);
 
     protected final AccessKeyManager accessKeyManager;
 
@@ -36,7 +37,7 @@ public abstract class OpenAbstractApi extends AbstractApi {
     }
 
     /**
-     * 执行带 access-key 的请求；当返回 code=401 时自动刷新 key 并重试一次。
+     * 执行带 access-key 的请求；当返回 code=302/401 时自动刷新 key 并重试一次。
      */
     protected <T> T executeOpen(String method, String path, Object body, TypeReference<ApiResponse<T>> typeRef) {
         Map<String, String> headers = headersWithAccessKey();
@@ -44,7 +45,7 @@ public abstract class OpenAbstractApi extends AbstractApi {
         if (resp.isSuccess()) {
             return resp.getData();
         }
-        if (resp.getCode() != null && resp.getCode() == CODE_ACCESS_KEY_INVALID) {
+        if (resp.getCode() != null && ACCESS_KEY_INVALID_CODES.contains(resp.getCode())) {
             accessKeyManager.invalidate();
             Map<String, String> retryHeaders = headersWithAccessKey();
             ApiResponse<T> retry = execute(method, path, retryHeaders, body, typeRef);
@@ -59,7 +60,7 @@ public abstract class OpenAbstractApi extends AbstractApi {
     }
 
     /**
-     * 以 multipart 上传文件（自动携带 access-key；code=401 时刷新后重试一次）。
+     * 以 multipart 上传文件（自动携带 access-key；code=302/401 时刷新后重试一次）。
      */
     protected <T> T executeOpenMultipart(String path, MultipartBody multipart,
                                          TypeReference<ApiResponse<T>> typeRef) {
@@ -72,7 +73,7 @@ public abstract class OpenAbstractApi extends AbstractApi {
     }
 
     /**
-     * 执行带二进制 body 的开放接口请求；当返回 code=401 时自动刷新 key 并重试一次。
+     * 执行带二进制 body 的开放接口请求；当返回 code=302/401 时自动刷新 key 并重试一次。
      */
     protected <T> T executeOpenRaw(String method, String path, Map<String, String> extraHeaders,
                                    byte[] body, TypeReference<ApiResponse<T>> typeRef) {
@@ -84,7 +85,7 @@ public abstract class OpenAbstractApi extends AbstractApi {
         if (resp.isSuccess()) {
             return resp.getData();
         }
-        if (resp.getCode() != null && resp.getCode() == CODE_ACCESS_KEY_INVALID) {
+        if (resp.getCode() != null && ACCESS_KEY_INVALID_CODES.contains(resp.getCode())) {
             accessKeyManager.invalidate();
             Map<String, String> retryHeaders = headersWithAccessKey();
             if (extraHeaders != null) {

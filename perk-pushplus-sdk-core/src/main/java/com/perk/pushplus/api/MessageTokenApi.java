@@ -10,9 +10,7 @@ import com.perk.pushplus.model.PageResult;
 import com.perk.pushplus.model.open.token.MessageTokenAddRequest;
 import com.perk.pushplus.model.open.token.MessageTokenEditRequest;
 import com.perk.pushplus.model.open.token.MessageTokenItem;
-import com.perk.pushplus.model.open.token.MessageTokenOption;
 
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -23,8 +21,6 @@ public class MessageTokenApi extends OpenAbstractApi {
     private static final TypeReference<ApiResponse<PageResult<MessageTokenItem>>> LIST =
             new TypeReference<>() {};
     private static final TypeReference<ApiResponse<String>> STRING =
-            new TypeReference<>() {};
-    private static final TypeReference<ApiResponse<List<MessageTokenOption>>> OPTIONS =
             new TypeReference<>() {};
 
     public MessageTokenApi(PushPlusConfig config, HttpRequester http, AccessKeyManager mgr) {
@@ -50,16 +46,5 @@ public class MessageTokenApi extends OpenAbstractApi {
     public String delete(long id) {
         var path = appendQuery("/api/open/token/deleteToken", Map.of("id", id));
         return executeOpen("DELETE", path, null, STRING);
-    }
-
-    /**
-     * 消息 token 下拉选择列表。
-     *
-     * @param type 0-返回所有；1-返回未配置默认推送渠道的消息 token
-     */
-    public List<MessageTokenOption> selectList(Integer type) {
-        var path = appendQuery("/api/open/token/selectTokenList",
-                Map.of("type", type == null ? 0 : type));
-        return executeOpen("GET", path, null, OPTIONS);
     }
 }

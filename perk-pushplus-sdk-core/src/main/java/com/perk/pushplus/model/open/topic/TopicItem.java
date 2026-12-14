@@ -13,7 +13,7 @@ public class TopicItem {
     private String nickName;
     private String createTime;
     private Integer topicUserCount;
-    /** 0普通群组；1积分群组；2公开群组。 */
+    /** 1积分群组；2公开群组；3私密群组。 */
     private Integer topicType;
     private Integer isApproved;
     private Integer firstIsApproved;

@@ -55,11 +55,23 @@ public enum Channel {
         if (code == null) {
             return null;
         }
+        Channel ch = find(code);
+        if (ch == null) {
+            throw new IllegalArgumentException("未知的发送渠道: " + code);
+        }
+        return ch;
+    }
+
+    /** 按编码查找渠道，不认识的编码返回 null，不抛异常。 */
+    public static Channel find(String code) {
+        if (code == null) {
+            return null;
+        }
         for (Channel ch : values()) {
-            if (ch.code.equalsIgnoreCase(code)) {
+            if (ch.code.equalsIgnoreCase(code.trim())) {
                 return ch;
             }
         }
-        throw new IllegalArgumentException("未知的发送渠道: " + code);
+        return null;
     }
 }

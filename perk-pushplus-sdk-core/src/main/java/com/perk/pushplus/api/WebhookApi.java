@@ -13,7 +13,7 @@ import com.perk.pushplus.model.open.webhook.WebhookSaveRequest;
 import java.util.Map;
 
 /**
- * 开放接口 - webhook 渠道配置（文档「七. 渠道配置接口」 1-4）。
+ * 开放接口 - webhook 渠道配置（文档「七. 渠道配置接口」 1-4、9）。
  */
 public class WebhookApi extends OpenAbstractApi {
 
@@ -45,5 +45,10 @@ public class WebhookApi extends OpenAbstractApi {
 
     public String edit(WebhookSaveRequest req) {
         return executeOpen("POST", "/api/open/webhook/edit", req, STRING);
+    }
+
+    /** 9. 删除 webhook。 */
+    public String delete(long webhookId) {
+        return executeOpen("GET", appendQuery("/api/open/webhook/delete", Map.of("webhookId", webhookId)), null, STRING);
     }
 }

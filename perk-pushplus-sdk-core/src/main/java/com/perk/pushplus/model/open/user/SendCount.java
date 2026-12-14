@@ -13,5 +13,11 @@ public class SendCount {
     private Integer cpSendCount;
     private Integer webhookSendCount;
     private Integer mailSendCount;
+    private Integer smsSendCount;
+    private Integer extensionCount;
+    private Integer voiceSendCount;
+    private Integer appSendCount;
+    private Integer clawBotSendCount;
     private Integer qqBotSendCount;
+    private Integer cmccSendCount;
 }

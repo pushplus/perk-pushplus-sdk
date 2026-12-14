@@ -86,7 +86,7 @@ public class TopicApi extends OpenAbstractApi {
      * @param isOpen 1-上架，0-下架
      */
     public String setOpen(long topicId, int isOpen) {
-        Map<String, Object> body = Map.of("topic", topicId, "isOpen", isOpen);
+        Map<String, Object> body = Map.of("topicId", topicId, "isOpen", isOpen);
         return executeOpen("POST", "/api/open/topic/isOpen", body, STRING);
     }
 }

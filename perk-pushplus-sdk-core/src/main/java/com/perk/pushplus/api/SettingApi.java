@@ -10,6 +10,7 @@ import com.perk.pushplus.model.PageResult;
 import com.perk.pushplus.model.open.setting.UserDefaultDetail;
 import com.perk.pushplus.model.open.setting.UserDefaultItem;
 import com.perk.pushplus.model.open.setting.UserDefaultSaveRequest;
+import com.perk.pushplus.model.open.setting.UserSettings;
 
 import java.util.Map;
 
@@ -21,6 +22,8 @@ public class SettingApi extends OpenAbstractApi {
     private static final TypeReference<ApiResponse<PageResult<UserDefaultItem>>> LIST =
             new TypeReference<>() {};
     private static final TypeReference<ApiResponse<UserDefaultDetail>> DETAIL =
+            new TypeReference<>() {};
+    private static final TypeReference<ApiResponse<UserSettings>> SETTINGS =
             new TypeReference<>() {};
     private static final TypeReference<ApiResponse<Object>> ANY =
             new TypeReference<>() {};
@@ -82,11 +85,25 @@ public class SettingApi extends OpenAbstractApi {
     }
 
     /**
-     * 9. 修改插件渠道转发。
+     * 9. 修改微信渠道消息转发。
      *
-     * @param forward 0:否，1:是
+     * @param forward 按位组合：0 关闭，1 浏览器插件，2 App，3 插件+App
      */
     public void changeExtensionForward(int forward) {
         executeOpen("GET", appendQuery("/api/open/setting/extension", Map.of("forward", forward)), null, ANY);
+    }
+
+    /** 10. 获取功能设置。 */
+    public UserSettings getUserSettings() {
+        return executeOpen("GET", "/api/open/setting/getUserSettings", null, SETTINGS);
+    }
+
+    /**
+     * 11. 修改消息中是否显示 IP。
+     *
+     * @param showIp 0 隐藏，1 显示
+     */
+    public void changeShowIp(int showIp) {
+        executeOpen("GET", appendQuery("/api/open/setting/showIp", Map.of("showIp", showIp)), null, ANY);
     }
 }

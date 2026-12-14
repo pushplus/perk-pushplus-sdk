@@ -2,6 +2,7 @@ package com.perk.pushplus;
 
 import com.perk.pushplus.config.PushPlusConfig;
 import com.perk.pushplus.enums.SendStatus;
+import com.perk.pushplus.enums.WebhookType;
 import com.perk.pushplus.exception.PushPlusException;
 import com.perk.pushplus.model.PageQuery;
 import com.perk.pushplus.model.PageResult;
@@ -10,7 +11,12 @@ import com.perk.pushplus.model.open.message.SendMessageResult;
 import com.perk.pushplus.model.open.qq.QqBotSaveRequest;
 import com.perk.pushplus.model.open.qq.QqCustomBotRequest;
 import com.perk.pushplus.api.QqBotApi;
+import com.perk.pushplus.model.open.channel.MpDetail;
+import com.perk.pushplus.model.open.topic.TopicEditRequest;
 import com.perk.pushplus.model.open.topic.TopicListQuery;
+import com.perk.pushplus.model.open.user.SendCount;
+import com.perk.pushplus.model.open.setting.UserSettings;
+import com.perk.pushplus.enums.Channel;
 import com.perk.pushplus.model.open.topic.TopicUserListQuery;
 import com.perk.pushplus.test.MockHttpRequester;
 import org.junit.jupiter.api.Test;
@@ -474,5 +480,92 @@ class OpenApiTest {
                 .findFirst().orElseThrow();
         assertTrue(logDetail.url().contains("logId=9"), logDetail.url());
     }
-}
 
+    private MockHttpRequester openHttp() {
+        return new MockHttpRequester().whenPath("/getAccessKey", 200, "{\"code\":200,\"msg\":\"ok\",\"data\":{\"accessKey\":\"AK\",\"expiresIn\":7200}}");
+    }
+
+    private MockHttpRequester.Recorded lastCall(MockHttpRequester http) {
+        return http.getRecords().get(http.getRecords().size() - 1);
+    }
+
+    @Test
+    void topic_edit_and_set_open_use_topic_id() {
+        MockHttpRequester http = openHttp()
+                .defaultResponse(200, "{\"code\":200,\"msg\":\"ok\",\"data\":\"ok\"}");
+        PushPlusClient c = client(http);
+
+        c.getTopic().edit(TopicEditRequest.builder().topicId(7L).topicCode("c").topicName("n").build());
+        assertTrue(lastCall(http).body().contains("\"topicId\":7"));
+
+        c.getTopic().setOpen(7L, 1);
+        assertTrue(lastCall(http).body().contains("\"topicId\":7"));
+        assertFalse(lastCall(http).body().contains("\"topic\":"));
+    }
+
+    @Test
+    void claw_bot_qrcode_status_uses_qrcode_param() {
+        MockHttpRequester http = openHttp()
+                .whenPath("/getQrcodeStatus", 200, "{\"code\":200,\"msg\":\"ok\",\"data\":1}");
+        client(http).getClawBot().getQrcodeStatus("QR1");
+        assertTrue(lastCall(http).url().endsWith("/api/open/clawBot/getQrcodeStatus?qrcode=QR1"));
+    }
+
+    @Test
+    void webhook_type_bark_is_5() {
+        assertEquals(5, WebhookType.BARK.getCode());
+    }
+
+    @Test
+    void new_open_endpoints() {
+        MockHttpRequester http = openHttp()
+                .whenPath("/api/open/webhook/delete", 200, "{\"code\":200,\"msg\":\"ok\",\"data\":\"webhook删除成功\"}")
+                .whenPath("/api/open/mp/detail", 200,
+                        "{\"code\":200,\"msg\":\"ok\",\"data\":{\"id\":3,\"nickName\":\"pp\",\"qrcodeUrl\":\"q\",\"isBind\":1}}")
+                .whenPath("/api/open/friend/deleteFriend", 200, "{\"code\":200,\"msg\":\"ok\",\"data\":null}");
+        PushPlusClient c = client(http);
+
+        c.getWebhook().delete(9L);
+        assertTrue(lastCall(http).url().endsWith("/api/open/webhook/delete?webhookId=9"));
+
+        MpDetail mp = c.getChannel().mpDetail(3L);
+        assertTrue(lastCall(http).url().endsWith("/api/open/mp/detail?id=3"));
+        assertEquals(3L, mp.getId());
+        assertEquals("pp", mp.getNickName());
+        assertEquals("q", mp.getQrcodeUrl());
+
+        c.getFriend().delete(5L);
+        assertTrue(lastCall(http).url().endsWith("/api/open/friend/deleteFriend?friendId=5"));
+        c.getFriend().delete(5L, "wxapp");
+        assertTrue(lastCall(http).url().endsWith("/api/open/friend/deleteFriend?friendId=5&appId=wxapp"));
+    }
+
+    @Test
+    void send_count_all_fields() {
+        MockHttpRequester http = openHttp()
+                .whenPath("/api/open/user/sendCount", 200,
+                        "{\"code\":200,\"msg\":\"ok\",\"data\":{\"wechatSendCount\":1,\"smsSendCount\":2,\"clawBotSendCount\":3,\"cmccSendCount\":4}}");
+        SendCount sc = client(http).getUser().getSendCount();
+        assertEquals(1, sc.getWechatSendCount());
+        assertEquals(2, sc.getSmsSendCount());
+        assertEquals(3, sc.getClawBotSendCount());
+        assertEquals(4, sc.getCmccSendCount());
+    }
+
+    @Test
+    void setting_get_user_settings_and_show_ip() {
+        MockHttpRequester http = openHttp()
+                .whenPath("/api/open/setting/getUserSettings", 200,
+                        "{\"code\":200,\"msg\":\"ok\",\"data\":{\"defaultChannel\":\"wechat\",\"recevieLimit\":1,\"isSend\":1,\"showIp\":0,\"extension\":3}}")
+                .whenPath("/api/open/setting/showIp", 200, "{\"code\":200,\"msg\":\"ok\",\"data\":null}");
+        PushPlusClient c = client(http);
+
+        UserSettings s = c.getSetting().getUserSettings();
+        assertEquals(Channel.WECHAT, s.getDefaultChannel());
+        assertEquals(1, s.getRecevieLimit());
+        assertEquals(3, s.getExtension());
+
+        c.getSetting().changeShowIp(1);
+        assertTrue(lastCall(http).url().endsWith("/api/open/setting/showIp?showIp=1"));
+    }
+}

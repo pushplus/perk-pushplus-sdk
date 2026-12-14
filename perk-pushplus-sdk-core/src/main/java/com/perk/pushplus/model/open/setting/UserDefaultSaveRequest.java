@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * 新增/修改默认配置。修改时需带上 id。
+ * 修改是整体覆盖：option、pre 不传即清空；tokenId 不传保持原令牌。
  */
 @Data
 @Builder

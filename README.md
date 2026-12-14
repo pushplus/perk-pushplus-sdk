@@ -104,6 +104,8 @@ List<BatchSendResult> result = client.batchSend(BatchSendRequest.builder()
 
 `channel(...)` 与 `option(...)` 可累计调用，SDK 自动用逗号拼接，与官方文档示例语义一致。
 
+开启了[消息规则](https://www.pushplus.plus/doc/function/rule.html)并命中时，结果按规则实际发出的渠道返回，数量和渠道可能与请求不同，请按每项的渠道处理，不要按请求顺序对位。`getChannelCode()` 是渠道编码原值；当前 SDK 版本不认识的渠道，`getChannel()` 返回 `null`。
+
 ### 5. 异步发送
 
 ```java
@@ -188,7 +190,9 @@ client.getQqBot().add(QqBotSaveRequest.builder()
         .build());
 
 // 功能设置
+UserSettings settings = client.getSetting().getUserSettings(); // 读取当前各项开关
 client.getSetting().changeIsSend(1);
+client.getSetting().changeShowIp(0); // 消息中隐藏 IP
 
 // 消息规则（会员）
 client.getForwardRule().saveSetting(1); // 开启，未命中时仍按默认方式推送

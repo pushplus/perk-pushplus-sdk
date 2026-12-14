@@ -11,7 +11,7 @@ public enum WebhookType {
     DING_TALK_BOT(2, "钉钉机器人"),
     FEISHU_BOT(3, "飞书机器人"),
     SERVER_CHAN(4, "Server酱"),
-    BARK(50, "bark"),
+    BARK(5, "bark"),
     WORK_WECHAT_APP(6, "企业微信应用"),
     TENCENT_LIGHT_LINK(7, "腾讯轻联"),
     IFTTT(8, "IFTTT"),

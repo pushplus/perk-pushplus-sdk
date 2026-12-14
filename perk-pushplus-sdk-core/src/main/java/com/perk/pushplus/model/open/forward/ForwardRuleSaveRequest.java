@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-/** 新增 / 修改消息规则。修改时 {@code id} 必填，会整体覆盖变量和发送目标。 */
+/** 新增 / 修改消息规则。修改时 {@code id} 必填，整体覆盖：未传的条件、预处理、模板、生效时段、备注、变量、发送目标都会被清空。 */
 @Data
 @Builder
 @NoArgsConstructor

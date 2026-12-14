@@ -20,7 +20,7 @@ public class TopicAddRequest {
     private String receiptMessage;
     private String appId;
     private String icon;
-    /** 0普通；1积分；2公开。默认 0。 */
+    /** 1积分；2公开；3私密。默认 2。 */
     private Integer topicType;
     private BigDecimal price;
     private String topicDescribe;
